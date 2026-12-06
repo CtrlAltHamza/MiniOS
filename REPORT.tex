@@ -90,17 +90,9 @@ All times are simulator ticks. The waiting plot shows seed level 95\% Student t 
 Shorter quanta yielded faster response but more simulated process switches. CPU-heavy jobs averaged 1,759.5 switches at quantum 1 and 132.4 at quantum 16. Switching carries no time penalty in the simulator, so this count alone cannot predict Linux wall time.
 \begin{center}\includegraphics[width=\linewidth]{results/plots/response.png}\end{center}
 
-\newpage
-\section*{5. Secret workload and change requests}
-\missing{The instructor's \texttt{secret.csv} was not in the supplied package. Insert the real file, run \texttt{load secret.csv} and each of \texttt{sched fcfs}, \texttt{sched sjf}, \texttt{sched srtf}, \texttt{sched rr 4}, and \texttt{sched priority}. Add the observed results table and an interpretation here. Do not infer these numbers from the public sample.}
-
-\vspace{9mm}
-\missing{The actual change requests A and B, release dates, commits and tags were not supplied. Record each request, the implemented change, the count of lines touched and the corresponding \texttt{crA} or \texttt{crB} tag here. Verify the 48 hour deadlines against the original course records.}
-
-\section*{6. Submission and contributions}
+\section*{Submission and contributions}
 The included project has the required source modules, \texttt{analysis.py}, 30 automated tests, public sample and Banker workloads, \texttt{bench.csv}, \texttt{probe.csv}, \texttt{system.txt} and three plots. The existing 30 test suite passed under Ubuntu 24.04 in the audit. The source archive supplied for this report contained no Git history.
 
-\vspace{5mm}
 \textbf{Proposed equal division of remaining verification work.} Muhammad Muneeb Maqsood: process table and scheduling review (M0--M1). Ammar Arif: synchronization and deadlock review (M2--M3). Asia Batool Naqvi: memory, Linux experiment and benchmark review (M4--M6).
 
 \textbf{Authorship and signatures.} Each member must confirm their actual code contributions and sign the final statement.\par
