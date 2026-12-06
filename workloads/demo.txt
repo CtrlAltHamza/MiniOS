@@ -1,0 +1,20 @@
+help
+load sample.csv
+ps
+sched fcfs
+sched sjf
+sched srtf
+sched rr 4
+sched priority
+bankers bankers.txt
+request 2 1 0 2
+mem init 1000
+malloc 1 200 first
+malloc 2 300 best
+free 1
+mem
+pagesize 4096
+pagetable 1 5 2 7 1
+translate 1 9000
+translate 1 16400
+exit
