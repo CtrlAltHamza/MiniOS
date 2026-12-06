@@ -94,13 +94,12 @@ def summarize(processes, gantt, busy, elapsed, switches):
 
 
 def show(result):
-    segments = [f'[{a} IDLE-{b}]' if pid is None else f'[{a}-P{pid}-{b}]'
+    segments = [f'[{a}-IDLE-{b}]' if pid is None else f'[{a}-P{pid}-{b}]'
                 for pid, a, b in result['gantt']]
     print('GANTT: ' + ' '.join(segments))
-    print('PID CT TAT WT RT')
+    print('PID  CT   TAT  WT   RT')
     for pid, ct, tat, wt, rt in result['rows']:
-        print(f'P{pid} {ct} {tat} {wt} {rt}')
+        print(f'{"P" + str(pid):<5}{ct:<5}{tat:<5}{wt:<5}{rt}')
     print(f"AVG_WT={result['avg_wt']:.2f} AVG_TAT={result['avg_tat']:.2f} "
           f"AVG_RT={result['avg_rt']:.2f} CPU_UTIL={result['cpu_util']:.2f}% "
-          f"THROUGHPUT={result['throughput']:.2f}")
-    print(f"SWITCHES={result['switches']}")
+          f"THROUGHPUT={result['throughput']:.2f} SWITCHES={result['switches']}")
