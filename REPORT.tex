@@ -1,0 +1,111 @@
+\documentclass[10pt,a4paper]{article}
+\setlength{\textwidth}{177mm}
+\setlength{\textheight}{257mm}
+\setlength{\oddsidemargin}{-8mm}
+\setlength{\topmargin}{-16mm}
+\usepackage{graphicx,booktabs,array,multicol}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\missing}[1]{\fbox{\begin{minipage}{0.94\linewidth}\textbf{Student supplied evidence needed.} #1\end{minipage}}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{28mm}
+{\Large Department of Creative Technologies\par}
+\vspace{20mm}
+{\Huge\bfseries MiniOS Lab\par}
+\vspace{5mm}
+{\Large Operating Systems Semester Project\par}
+\vspace{16mm}
+{\large BSDS-F-24-A\par}
+\vspace{22mm}
+\begin{tabular}{ll}
+\textbf{Submitted by} & Muhammad Muneeb Maqsood (242883)\\
+ & Ammar Arif (249613)\\
+ & Asia Batool Naqvi (249614)\\[8mm]
+\textbf{Submitted to} & Instructor Hina Rashid\\
+\textbf{Course} & Operating Systems
+\end{tabular}
+\vfill
+{\large 6 December 2026\par}
+\end{titlepage}
+\begin{center}{\LARGE Design and implementation}\end{center}
+\textbf{Status.} This report presents verified results from the supplied MiniOS package. Sections explicitly marked as pending need the team's original course records before submission.
+
+\section*{1. Design summary}
+\begin{tabular}{p{29mm}p{47mm}p{90mm}}\toprule
+Module & Data structure & Operation\\\midrule
+M0 process table & PID keyed dictionary of PCBs & Load, spawn, list, terminate and reset processes.\\
+M1 scheduler & Pending and ready deques; Gantt segments & Tick based FCFS, SJF, SRTF, RR and nonpreemptive priority.\\
+M2 synchronization & Threads, locks, semaphores, barrier & Race demonstration, bounded buffer and dining philosophers.\\
+M3 deadlock avoidance & Available, Allocation, Maximum matrices & Need, safety sequence and provisional request with rollback.\\
+M4 memory & Ordered blocks and page tables & First, best and worst fit; coalescing; address translation.\\
+M5 Linux probe & Child processes and \texttt{/proc} snapshots & Five trials of CPU and I/O workers at nice 0, 5, 10.\\
+M6 comparison & Seeded workloads and CSV rows & Ten seeds, five policies, RR quantum sweep and three plots.\\\bottomrule
+\end{tabular}
+
+\textbf{Data flow.} CSV workload $\rightarrow$ PCB table $\rightarrow$ scheduler $\rightarrow$ Gantt chart and metrics $\rightarrow$ benchmark CSV $\rightarrow$ analysis plots. The Linux probe reads kernel process data separately.
+
+The simulator models one CPU burst per job, integer ticks and zero time cost for switching. The interactive workload uses short CPU bursts; it does not contain blocking I/O. Scheduler tie breaking uses arrival time then PID.
+
+\newpage
+\section*{2. Ubuntu experiment (M5)}
+The supplied \texttt{probe.csv} has 30 child observations across five trials. Six children per trial are pinned to CPU 0. The table reports means per child.
+\begin{center}\begin{tabular}{lrrr}\toprule
+Workload & Nice & Nonvoluntary switches & Wall time (s)\\\midrule
+CPU & 0 & 46.2 & 0.326\\
+CPU & 5 & 53.2 & 0.541\\
+CPU & 10 & 36.0 & 0.691\\
+I/O & 0 & 14.2 & 3.022\\
+I/O & 5 & 1.6 & 3.026\\
+I/O & 10 & 1.2 & 3.030\\\bottomrule\end{tabular}\end{center}
+\textbf{Answers (six lines).}\\
+CPU workers had more nonvoluntary switches on average, 45.1 per child versus 5.7 for I/O workers.\\
+They stayed runnable and competed for one pinned core; the I/O workers repeatedly blocked on a pipe.\\
+CPU wall time rose from 0.326 s at nice 0 to 0.691 s at nice 10 in these trials.\\
+I/O wall time stayed near 3.02 s because the input feed controlled its pace.\\
+Nice changed the kernel's relative scheduling weight; it is not a fixed RR quantum.\\
+Linux schedules real runnable tasks under load, while MiniOS uses deterministic integer bursts and no switch cost.
+
+\textbf{Method.} Each trial launches three CPU and three pipe driven I/O children. The program reads voluntary and nonvoluntary switch counts from \texttt{/proc/<pid>/status}, CPU time from \texttt{/proc/<pid>/stat}, and elapsed time with \texttt{perf\_counter}. The supplied \texttt{system.txt} records \texttt{uname}, \texttt{ps} and \texttt{pstree} for every trial. Host load conditions during the original run were not documented.
+
+\newpage
+\section*{3. Scheduling benchmark (M6)}
+Each workload family contains 50 processes per seed. Ten seeds, five algorithms and five RR quanta produce 270 rows. The same generated jobs are compared across policies for a given seed. The following values are means over ten seeds.
+\begin{center}\begin{tabular}{lrrrr}\toprule
+Workload & SRTF waiting & SJF waiting & FCFS waiting & RR-1 response\\\midrule
+CPU-heavy & 686.07 & 688.32 & 816.15 & 23.52\\
+Interactive & 34.24 & 34.52 & 55.96 & 13.76\\
+Mixed & 73.55 & 78.58 & 227.92 & 17.58\\\bottomrule
+\end{tabular}\end{center}
+All times are simulator ticks. The waiting plot shows seed level 95\% Student t intervals. These intervals quantify variation across generated seeds under this workload generator.
+\begin{center}\includegraphics[width=\linewidth]{results/plots/waiting.png}\end{center}
+\textbf{Recommendations.} For CPU-heavy jobs, SRTF gave the lowest mean wait (686.07), slightly below SJF (688.32); its preemptions can delay long jobs. For the short burst interactive model, SRTF gave 34.24 waiting and 33.90 response, while RR-1 gave faster first response of 13.76 at 72.53 waiting and 212.2 switches. Choose RR-1 if first response is the service goal, or SRTF if mean waiting dominates. For mixed jobs, SRTF gave 73.55 waiting versus SJF at 78.58 and FCFS at 227.92. The trade off is possible starvation of long jobs when short jobs keep arriving.
+
+\newpage
+\section*{4. Round Robin and response time}
+\begin{center}\includegraphics[width=\linewidth]{results/plots/rr_quantum.png}\end{center}
+Shorter quanta yielded faster response but more simulated process switches. CPU-heavy jobs averaged 1,759.5 switches at quantum 1 and 132.4 at quantum 16. Switching carries no time penalty in the simulator, so this count alone cannot predict Linux wall time.
+\begin{center}\includegraphics[width=\linewidth]{results/plots/response.png}\end{center}
+
+\newpage
+\section*{5. Secret workload and change requests}
+\missing{The instructor's \texttt{secret.csv} was not in the supplied package. Insert the real file, run \texttt{load secret.csv} and each of \texttt{sched fcfs}, \texttt{sched sjf}, \texttt{sched srtf}, \texttt{sched rr 4}, and \texttt{sched priority}. Add the observed results table and an interpretation here. Do not infer these numbers from the public sample.}
+
+\vspace{9mm}
+\missing{The actual change requests A and B, release dates, commits and tags were not supplied. Record each request, the implemented change, the count of lines touched and the corresponding \texttt{crA} or \texttt{crB} tag here. Verify the 48 hour deadlines against the original course records.}
+
+\section*{6. Submission and contributions}
+The included project has the required source modules, \texttt{analysis.py}, 30 automated tests, public sample and Banker workloads, \texttt{bench.csv}, \texttt{probe.csv}, \texttt{system.txt} and three plots. The existing 30 test suite passed under Ubuntu 24.04 in the audit. The source archive supplied for this report contained no Git history.
+
+\vspace{5mm}
+\textbf{Proposed equal division of remaining verification work.} Muhammad Muneeb Maqsood: process table and scheduling review (M0--M1). Ammar Arif: synchronization and deadlock review (M2--M3). Asia Batool Naqvi: memory, Linux experiment and benchmark review (M4--M6). This is a proposed task split; it does not establish who authored the existing code.
+
+\textbf{Authorship and signatures.} Each member must confirm their actual code contributions and sign the final statement.\par
+Muhammad Muneeb Maqsood \hfill \rule{55mm}{0.4pt}\par
+Ammar Arif \hfill \rule{55mm}{0.4pt}\par
+Asia Batool Naqvi \hfill \rule{55mm}{0.4pt}
+
+\end{document}
